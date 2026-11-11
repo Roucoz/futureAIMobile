@@ -26,9 +26,11 @@ echo "Installing JS dependencies…"
 npm ci --no-audit --no-fund
 
 # --- CocoaPods --------------------------------------------------------------
-# Xcode Cloud's system Ruby (2.6) does not have the Bundler version pinned in
-# Gemfile.lock (2.4.22), which makes `bundle install` fail. Installing
-# CocoaPods via Homebrew avoids that mismatch entirely (it ships its own Ruby).
+# React Native 0.85 requires CocoaPods >= 1.16: older versions derive module
+# names from `header_dir`, so React-RuntimeCore and React-jsitooling both emit
+# `module react_runtime` and the build fails with "Redefinition of module".
+# Homebrew's CocoaPods ships its own Ruby, which avoids Xcode Cloud's system
+# Ruby (2.6) not having the Bundler version pinned in Gemfile.lock.
 if ! command -v pod >/dev/null 2>&1; then
   if command -v brew >/dev/null 2>&1; then
     echo "Installing CocoaPods via Homebrew…"
@@ -41,6 +43,16 @@ if ! command -v pod >/dev/null 2>&1; then
     bundle config set --local path 'vendor/bundle'
     bundle install
   fi
+fi
+
+POD_VERSION="$(pod --version 2>/dev/null || echo 0)"
+POD_MAJOR="$(echo "$POD_VERSION" | cut -d. -f1)"
+POD_MINOR="$(echo "$POD_VERSION" | cut -d. -f2)"
+echo "CocoaPods version: $POD_VERSION"
+if [ "${POD_MAJOR:-0}" -lt 1 ] || { [ "${POD_MAJOR:-0}" -eq 1 ] && [ "${POD_MINOR:-0}" -lt 16 ]; }; then
+  echo "⚠ CocoaPods $POD_VERSION is too old for React Native 0.85 (need >= 1.16) — upgrading…"
+  brew upgrade cocoapods || brew install cocoapods
+  echo "CocoaPods version after upgrade: $(pod --version)"
 fi
 pod --version
 
