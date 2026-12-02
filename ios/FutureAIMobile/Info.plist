@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Tuxon never accesses your camera — all in-app calls are voice-only.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Tuxon uses the microphone so you can answer WhatsApp voice calls from the app.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
